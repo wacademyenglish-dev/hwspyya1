@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>WOLF LABS | Homework</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;800;900&family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        bgBase: '#050b14',      /* Deep Midnight */
+                        surface: '#0a1220',     /* Glass Surface */
+                        borderLight: '#1e293b', /* Slate Border */
+                        gold: '#d4af37',        /* MI6 Gold */
+                        silver: '#e2e8f0',      /* Bright Silver */
+                        muted: '#64748b',       /* Text Muted */
+                        danger: '#991b1b',      /* Crimson Alert */
+                        success: '#059669'      /* Emerald Success */
+                    },
+                    fontFamily: {
+                        elegant: ['"Cinzel"', 'serif'],
+                        ui: ['"Inter"', 'sans-serif'],
+                        code: ['"JetBrains Mono"', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        html { font-size: 16px; }
+        body { 
+            background-color: #050b14; 
+            color: #e2e8f0; 
+            font-family: 'Inter', sans-serif; 
+            overflow: hidden;
+            background-image: 
+                linear-gradient(rgba(5, 11, 20, 0.85), rgba(5, 11, 20, 0.95)),
+                url('../bg.png'); /* Fix path to bg.png */
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            touch-action: pan-y;
+        }
+
+        /* Glassmorphism Panels */
+        .glass-panel {
+            background: rgba(10, 18, 32, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.05);
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.8);
+        }
+
+        .gold-border { border-color: rgba(212, 175, 55, 0.3); }
+
+        /* Animations */
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .fade-in { animation: fadeIn 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
+
+        @keyframes scanline { 0% { transform: translateY(-100%); } 100% { transform: translateY(100vh); } }
+        .scanline { position: fixed; top: 0; left: 0; width: 100%; height: 2px; background: rgba(212, 175, 55, 0.1); opacity: 0.5; animation: scanline 8s linear infinite; pointer-events: none; z-index: 50; }
+
+        .app-container {
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto;
+            height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+    </style>
+</head>
+<body class="select-none text-silver">
+    
+    <div class="scanline"></div>
+
+    <div class="app-container flex flex-col">
+        <!-- Mobile Header -->
+        <header class="h-16 glass-panel border-b border-gold/10 flex items-center justify-between px-4 shrink-0 z-40">
+            <div class="flex items-center">
+                <i class="fa-solid fa-chess-knight text-gold/50 text-lg mr-2"></i>
+                <span class="font-elegant text-sm text-gold font-bold tracking-[0.3em] uppercase">WOLF LABS</span>
+            </div>
+            <div class="font-code text-xs text-muted tracking-[0.2em] uppercase">
+                File <span id="progress-text" class="text-silver">1/15</span>
+            </div>
+        </header>
+
+        <!-- Progress Bar -->
+        <div class="w-full bg-surface h-1 relative">
+            <div id="progress-bar" class="absolute top-0 left-0 h-full bg-gold transition-all duration-300" style="width: 0%"></div>
+        </div>
+
+        <!-- Main Content (Dynamic) -->
+        <main id="app-root" class="flex-1 overflow-y-auto p-4 flex flex-col justify-center relative z-10 pb-10">
+            <!-- Content injected by JS -->
+        </main>
+    </div>
+
+    <!-- Notification -->
+    <div id="notif" class="fixed top-20 left-1/2 -translate-x-1/2 z-[900] bg-gold text-bgBase px-6 py-2 rounded-full shadow-lg opacity-0 transform -translate-y-full transition-all duration-300 flex items-center gap-2 pointer-events-none">
+        <i class="fa-solid fa-circle-check" id="notif-icon"></i>
+        <span id="notif-msg" class="font-ui text-xs font-bold uppercase tracking-widest"></span>
+    </div>
+
+    <script>
+        const questions = [
+            { q: "The Ghost _____ early.", opts: ["wakes up", "wake up", "waking up"], ans: 0 },
+            { q: "He _____ coffee.", opts: ["doesn't drink", "don't drink", "not drink"], ans: 0 },
+            { q: "_____ he live in London?", opts: ["Does", "Do", "Is"], ans: 0 },
+            { q: "His accomplice _____ a sports car.", opts: ["drive", "drives", "driving"], ans: 1 },
+            { q: "She _____ take the train.", opts: ["doesn't", "don't", "isn't"], ans: 0 },
+            { q: "_____ the director know the plan?", opts: ["Do", "Does", "Are"], ans: 1 },
+            { q: "He _____ a lot for work.", opts: ["travel", "travelling", "travels"], ans: 2 },
+            { q: "The spy _____ secret messages.", opts: ["decodes", "decode", "decoding"], ans: 0 },
+            { q: "She doesn't _____ a gun.", opts: ["carry", "carries", "carrying"], ans: 0 },
+            { q: "_____ she work at night?", opts: ["Is", "Do", "Does"], ans: 2 },
+            { q: "He _____ his traces.", opts: ["hide", "hides", "hiding"], ans: 1 },
+            { q: "The informant _____ the truth.", opts: ["don't tell", "doesn't tells", "doesn't tell"], ans: 2 },
+            { q: "_____ the mission start today?", opts: ["Does", "Do", "Is"], ans: 0 },
+            { q: "The agent _____ the building.", opts: ["watch", "watches", "watching"], ans: 1 },
+            { q: "He doesn't _____ mistakes.", opts: ["makes", "making", "make"], ans: 2 }
+        ];
+
+        let state = {
+            step: -1, // -1 = start screen, 0-14 = questions, 15 = result
+            score: 0,
+            isAnswering: false
+        };
+
+        const root = document.getElementById('app-root');
+
+        function render() {
+            if(state.step === -1) {
+                document.getElementById('progress-text').innerText = "INIT";
+                document.getElementById('progress-bar').style.width = "0%";
+                root.innerHTML = `
+                    <div class="text-center fade-in flex flex-col items-center">
+                        <div class="w-24 h-24 rounded-full border-2 border-gold/30 flex items-center justify-center mb-6 relative">
+                            <div class="absolute inset-0 rounded-full border border-gold/10 animate-ping"></div>
+                            <i class="fa-solid fa-mobile-screen text-4xl text-gold"></i>
+                        </div>
+                        <h1 class="font-elegant text-3xl text-silver tracking-widest uppercase mb-2">Field Mission</h1>
+                        <p class="font-code text-gold text-xs tracking-widest uppercase mb-8">Intelligence Assessment</p>
+                        
+                        <div class="glass-panel p-6 rounded text-left border-l-2 border-gold mb-10">
+                            <p class="font-ui text-sm text-muted leading-relaxed">Agent, to verify your field readiness, you must complete this intelligence assessment. It contains 15 questions regarding The Ghost's habits.</p>
+                        </div>
+                        
+                        <button onclick="nextStep()" class="w-full bg-transparent border border-gold text-gold py-4 rounded font-elegant uppercase tracking-widest text-sm hover:bg-gold hover:text-bgBase transition-colors shadow-[0_0_15px_rgba(212,175,55,0.2)]">Start Assessment</button>
+                    </div>
+                `;
+            } else if(state.step < questions.length) {
+                const q = questions[state.step];
+                document.getElementById('progress-text').innerText = (state.step + 1) + "/" + questions.length;
+                document.getElementById('progress-bar').style.width = ((state.step + 1) / questions.length * 100) + "%";
+                
+                let optsHTML = q.opts.map((opt, idx) => `
+                    <button onclick="handleAnswer(this, ${idx === q.ans})" class="opt-btn w-full glass-panel gold-border p-5 rounded font-ui text-lg text-silver text-left active:bg-gold/10 transition-colors mb-3 flex items-center gap-4">
+                        <div class="w-5 h-5 rounded-full border-2 border-muted flex shrink-0 items-center justify-center transition-colors">
+                            <div class="w-2 h-2 rounded-full bg-gold opacity-0 transition-opacity"></div>
+                        </div>
+                        <span>${opt}</span>
+                    </button>
+                `).join('');
+
+                root.innerHTML = `
+                    <div class="fade-in flex flex-col justify-center items-center w-full min-h-full py-8">
+                        <div class="w-full text-center mb-10">
+                            <p class="font-code text-gold text-xs tracking-widest uppercase mb-4"><i class="fa-solid fa-fingerprint mr-2"></i> Query ${state.step + 1}</p>
+                            <h2 class="font-elegant text-3xl text-silver leading-snug px-2">${q.q}</h2>
+                        </div>
+                        
+                        <div class="w-full mt-4">
+                            ${optsHTML}
+                        </div>
+                    </div>
+                `;
+            } else {
+                // Result screen
+                document.getElementById('progress-text').innerText = "DONE";
+                document.getElementById('progress-bar').style.width = "100%";
+                
+                let title = state.score >= 12 ? "Agent Certified" : "Retraining Required";
+                let icon = state.score >= 12 ? "fa-shield-halved text-success" : "fa-triangle-exclamation text-danger";
+                let color = state.score >= 12 ? "text-success border-success" : "text-danger border-danger";
+
+                root.innerHTML = `
+                    <div class="text-center fade-in flex flex-col items-center">
+                        <i class="fa-solid ${icon} text-6xl mb-6"></i>
+                        <h1 class="font-elegant text-3xl text-silver tracking-widest uppercase mb-2">Protocol Complete</h1>
+                        <p class="font-code text-muted text-xs tracking-widest uppercase mb-10">Assessment Results</p>
+                        
+                        <div class="glass-panel p-8 rounded border-t-4 ${color} w-full mb-8 relative overflow-hidden">
+                            <p class="font-ui text-sm text-muted uppercase tracking-widest mb-2">Final Score</p>
+                            <p class="font-elegant text-6xl ${color.split(' ')[0]} mb-4">${state.score} / ${questions.length}</p>
+                            <p class="font-elegant text-xl text-silver uppercase tracking-widest">${title}</p>
+                        </div>
+                        
+                        <div class="glass-panel gold-border p-4 w-full rounded flex items-center gap-4 text-left">
+                            <i class="fa-solid fa-camera text-gold text-2xl"></i>
+                            <p class="font-ui text-xs text-silver">Take a screenshot of this result screen and send it to your Handler (Teacher).</p>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function handleAnswer(btn, isCorrect) {
+            if(state.isAnswering) return;
+            state.isAnswering = true;
+            
+            const circle = btn.querySelector('div.w-5');
+            const inner = btn.querySelector('div.w-2');
+
+            if(isCorrect) {
+                state.score++;
+                btn.classList.replace('gold-border', 'border-success');
+                btn.classList.add('bg-success/10', 'text-success');
+                circle.classList.replace('border-muted', 'border-success');
+                inner.classList.replace('bg-gold', 'bg-success');
+                inner.classList.remove('opacity-0');
+                showNotif("Correct", true);
+            } else {
+                btn.classList.replace('gold-border', 'border-danger');
+                btn.classList.add('bg-danger/10', 'text-danger');
+                circle.classList.replace('border-muted', 'border-danger');
+                inner.classList.replace('bg-gold', 'bg-danger');
+                inner.classList.remove('opacity-0');
+                showNotif("Incorrect", false);
+                
+                // Highlight correct option
+                const allBtns = document.querySelectorAll('.opt-btn');
+                const q = questions[state.step];
+                const correctBtn = allBtns[q.ans];
+                correctBtn.classList.replace('gold-border', 'border-success');
+                const cCircle = correctBtn.querySelector('div.w-5');
+                const cInner = correctBtn.querySelector('div.w-2');
+                cCircle.classList.replace('border-muted', 'border-success');
+                cInner.classList.replace('bg-gold', 'bg-success');
+                cInner.classList.remove('opacity-0');
+            }
+
+            setTimeout(() => {
+                state.isAnswering = false;
+                nextStep();
+            }, 1500);
+        }
+
+        function showNotif(msg, success) {
+            const notif = document.getElementById('notif');
+            document.getElementById('notif-msg').innerText = msg;
+            
+            const icon = document.getElementById('notif-icon');
+            icon.className = success ? "fa-solid fa-circle-check" : "fa-solid fa-circle-xmark";
+            
+            if(success) {
+                notif.classList.replace('bg-danger', 'bg-success');
+                notif.classList.replace('bg-gold', 'bg-success');
+            } else {
+                notif.classList.replace('bg-success', 'bg-danger');
+                notif.classList.replace('bg-gold', 'bg-danger');
+            }
+
+            notif.classList.remove('opacity-0', '-translate-y-full');
+            notif.classList.add('opacity-100', 'translate-y-0');
+            setTimeout(() => {
+                notif.classList.remove('opacity-100', 'translate-y-0');
+                notif.classList.add('opacity-0', '-translate-y-full');
+            }, 1000);
+        }
+
+        function nextStep() {
+            state.step++;
+            render();
+        }
+
+        // Init
+        render();
+    </script>
+</body>
+</html>
